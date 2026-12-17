@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Megthiran Intern Companion | Interactive Module</title>
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--ink:#172033;--muted:#6d7890;--line:#e7eaf1;--brand:#6657e8;--brand2:#8b5cf6;--green:#16865b;--red:#d94b59;--amber:#b7791f;--shadow:0 12px 35px #25305a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#211d55,#5547c9 65%,#8a5cf6);color:white;padding:30px max(22px,calc((100% - 1180px)/2));}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:.3px;font-size:20px}.tag{font-size:12px;background:#ffffff22;padding:8px 12px;border-radius:30px}
+header h1{font-size:clamp(25px,4vw,36px);margin:28px 0 7px}header p{margin:0;color:#e4e1ff;max-width:650px;line-height:1.6}
+main{max-width:1180px;margin:25px auto;padding:0 20px 50px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat,.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:18px}.stat small{color:var(--muted);font-weight:600}.stat strong{display:block;font-size:28px;margin-top:8px}.layout{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}.panel{padding:21px}.panel h2{font-size:18px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 19px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 7px}input,select,textarea{width:100%;border:1px solid #dce1eb;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px #6657e81a}textarea{min-height:82px;resize:vertical}.error{font-size:12px;color:var(--red);min-height:16px;margin-top:4px}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--brand);color:white;font-weight:700;cursor:pointer;font-size:14px}.btn:hover{filter:brightness(1.06)}.btn.full{width:100%;margin-top:14px}.btn.secondary{background:#efedff;color:#5142cb}.btn.danger{background:#fff0f1;color:var(--red);padding:7px 10px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}.toolbar input{flex:1;min-width:150px}.toolbar select{width:auto;min-width:135px}.task-list{display:grid;gap:11px}.task{border:1px solid var(--line);border-radius:13px;padding:15px;display:grid;grid-template-columns:1fr auto;gap:12px;background:#fff}.task h3{margin:0 0 7px;font-size:15px}.task p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;white-space:pre-wrap}.meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.pill{font-size:11px;font-weight:700;padding:5px 8px;border-radius:20px;background:#f0f1f6;color:#596276}.pill.done{background:#e5f7ef;color:var(--green)}.pill.progress{background:#fff4df;color:var(--amber)}.actions{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap}.empty{text-align:center;color:var(--muted);padding:35px 10px;border:1px dashed #d8ddeb;border-radius:13px}.notice{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}.toast{position:fixed;right:20px;bottom:20px;background:#172033;color:white;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){main{padding:0 12px 35px}.panel{padding:16px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:23px}.task{grid-template-columns:1fr}.actions{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">✦ MEGTHIRAN <span style="font-weight:400">Intern Companion</span></div><div class="tag">TASK 03 · INTERACTIVE APP MODULE</div></div>
+ <h1>Manage your internship tasks</h1>
+ <p>A working state-management module with validated forms, live task updates, search, filters and browser storage.</p>
+</header>
+<main>
+ <section class="stats">
+  <div class="stat"><small>Total tasks</small><strong id="totalCount">0</strong></div>
+  <div class="stat"><small>To do</small><strong id="todoCount">0</strong></div>
+  <div class="stat"><small>In progress</small><strong id="progressCount">0</strong></div>
+  <div class="stat"><small>Completed</small><strong id="doneCount">0</strong></div>
+ </section>
+ <div class="layout">
+  <section class="panel">
+   <h2 id="formHeading">Create a task</h2><p class="sub">Enter the task details. Required fields are checked before saving.</p>
+   <form id="taskForm" novalidate>
+    <input type="hidden" id="editId">
+    <label for="title">Task title *</label><input id="title" maxlength="70" placeholder="e.g. Complete UI wireframes" required>
+    <div class="error" id="titleError"></div>
+    <label for="description">Description *</label><textarea id="description" maxlength="300" placeholder="Describe what needs to be done..." required></textarea>
+    <div class="error" id="descriptionError"></div>
+    <label for="category">Category *</label><select id="category"><option value="">Choose category</option><option>Development</option><option>Research</option><option>Testing</option><option>Documentation</option><option>Meeting</option></select>
+    <div class="error" id="categoryError"></div>
+    <label for="dueDate">Due date *</label><input type="date" id="dueDate" required>
+    <div class="error" id="dateError"></div>
+    <label for="priority">Priority</label><select id="priority"><option>Medium</option><option>High</option><option>Low</option></select>
+    <label for="status">Status</label><select id="status"><option>To do</option><option>In progress</option><option>Completed</option></select>
+    <button class="btn full" type="submit" id="submitBtn">＋ Add task</button>
+    <button class="btn secondary full" type="button" id="cancelEdit" hidden>Cancel editing</button>
+   </form>
+   <p class="notice">Your tasks are saved in this browser using localStorage. They remain after refreshing this page on the same browser/device.</p>
+  </section>
+  <section class="panel">
+   <h2>Your task board</h2><p class="sub">Search, filter, update or edit your internship tasks.</p>
+   <div class="toolbar">
+    <input id="search" placeholder="Search tasks..." aria-label="Search tasks">
+    <select id="filterStatus" aria-label="Filter by status"><option value="All">All statuses</option><option>To do</option><option>In progress</option><option>Completed</option></select>
+    <select id="sortBy" aria-label="Sort tasks"><option value="date">Due date</option><option value="priority">Priority</option><option value="title">Title</option></select>
+   </div>
+   <div id="taskList" class="task-list"></div>
+  </section>
+ </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* STATE: one central array drives the entire interface. */
+const STORAGE_KEY = "megthiran_intern_tasks_v1";
+const starterTasks = [
+ {id:"demo-1",title:"Prepare project wireframes",description:"Create the initial screens for the Intern Companion App.",category:"Development",dueDate:futureDate(4),priority:"High",status:"In progress"},
+ {id:"demo-2",title:"Review API requirements",description:"List the endpoints and data required by the dashboard.",category:"Research",dueDate:futureDate(7),priority:"Medium",status:"To do"},
+ {id:"demo-3",title:"Write weekly progress report",description:"Summarise completed work and blockers for the mentor.",category:"Documentation",dueDate:futureDate(2),priority:"Low",status:"Completed"}
+];
+let tasks = loadTasks();
+
+function futureDate(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)}
+function loadTasks(){try{const saved=localStorage.getItem(STORAGE_KEY);return saved?JSON.parse(saved):starterTasks}catch(e){return starterTasks}}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(tasks))}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showToast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
+function clearErrors(){["titleError","descriptionError","categoryError","dateError"].forEach(id=>document.getElementById(id).textContent="")}
+function validateForm(){
+ clearErrors();let valid=true;
+ const title=document.getElementById("title").value.trim();
+ const description=document.getElementById("description").value.trim();
+ const category=document.getElementById("category").value;
+ const dueDate=document.getElementById("dueDate").value;
+ if(title.length<3){document.getElementById("titleError").textContent="Enter a title with at least 3 characters.";valid=false}
+ if(description.length<5){document.getElementById("descriptionError").textContent="Description must contain at least 5 characters.";valid=false}
+ if(!category){document.getElementById("categoryError").textContent="Please select a category.";valid=false}
+ if(!dueDate){document.getElementById("dateError").textContent="Please choose a due date.";valid=false}
+ return valid;
+}
+function render(){
+ const total=tasks.length,done=tasks.filter(t=>t.status==="Completed").length,progress=tasks.filter(t=>t.status==="In progress").length;
+ document.getElementById("totalCount").textContent=total;
+ document.getElementById("todoCount").textContent=total-done-progress;
+ document.getElementById("progressCount").textContent=progress;
+ document.getElementById("doneCount").textContent=done;
+ const query=document.getElementById("search").value.toLowerCase().trim();
+ const filter=document.getElementById("filterStatus").value;
+ const sort=document.getElementById("sortBy").value;
+ let visible=tasks.filter(t=>(filter==="All"||t.status===filter)&&[t.title,t.description,t.category].join(" ").toLowerCase().includes(query));
+ const rank={High:0,Medium:1,Low:2};
+ visible.sort((a,b)=>sort==="priority"?rank[a.priority]-rank[b.priority]:sort==="title"?a.title.localeCompare(b.title):a.dueDate.localeCompare(b.dueDate));
+ const list=document.getElementById("taskList");
+ if(!visible.length){list.innerHTML='<div class="empty">No tasks found.<br><small>Add a task or change your search/filter.</small></div>';return}
+ list.innerHTML=visible.map(t=>`<article class="task">
+  <div><h3>${escapeHTML(t.title)}</h3><p>${escapeHTML(t.description)}</p>
+   <div class="meta"><span class="pill">${escapeHTML(t.category)}</span><span class="pill">${escapeHTML(t.priority)} priority</span><span class="pill ${t.status==="Completed"?"done":t.status==="In progress"?"progress":""}">${escapeHTML(t.status)}</span><span class="pill">Due: ${escapeHTML(t.dueDate)}</span></div>
+  </div>
+  <div class="actions"><button class="btn secondary" onclick="editTask('${t.id}')">Edit</button><button class="btn secondary" onclick="cycleStatus('${t.id}')">Next status</button><button class="btn danger" onclick="deleteTask('${t.id}')">Delete</button></div>
+ </article>`).join("");
+}
+document.getElementById("taskForm").addEventListener("submit",event=>{
+ event.preventDefault();if(!validateForm())return;
+ const editId=document.getElementById("editId").value;
+ const record={id:editId||("task-"+Date.now()),title:document.getElementById("title").value.trim(),description:document.getElementById("description").value.trim(),category:document.getElementById("category").value,dueDate:document.getElementById("dueDate").value,priority:document.getElementById("priority").value,status:document.getElementById("status").value};
+ if(editId){tasks=tasks.map(t=>t.id===editId?record:t);showToast("Task updated successfully")}
+ else{tasks.unshift(record);showToast("New task added successfully")}
+ saveState();resetForm();render();
+});
+function editTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;
+ document.getElementById("editId").value=t.id;document.getElementById("title").value=t.title;document.getElementById("description").value=t.description;document.getElementById("category").value=t.category;document.getElementById("dueDate").value=t.dueDate;document.getElementById("priority").value=t.priority;document.getElementById("status").value=t.status;
+ document.getElementById("formHeading").textContent="Edit task";document.getElementById("submitBtn").textContent="Save changes";document.getElementById("cancelEdit").hidden=false;window.scrollTo({top:0,behavior:"smooth"});
+}
+function deleteTask(id){if(!confirm("Delete this task? This cannot be undone."))return;tasks=tasks.filter(t=>t.id!==id);saveState();render();showToast("Task deleted")}
+function cycleStatus(id){const flow=["To do","In progress","Completed"];tasks=tasks.map(t=>t.id===id?{...t,status:flow[(flow.indexOf(t.status)+1)%flow.length]}:t);saveState();render();showToast("Task status updated")}
+function resetForm(){document.getElementById("taskForm").reset();document.getElementById("editId").value="";document.getElementById("formHeading").textContent="Create a task";document.getElementById("submitBtn").textContent="＋ Add task";document.getElementById("cancelEdit").hidden=true;clearErrors()}
+document.getElementById("cancelEdit").addEventListener("click",resetForm);
+["search","filterStatus","sortBy"].forEach(id=>document.getElementById(id).addEventListener(id==="search"?"input":"change",render));
+render();
+</script>
+</body>
+</html>
